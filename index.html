@@ -1,0 +1,981 @@
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>⚡ QuotePro — 3D Printing & PCB</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Arial,sans-serif;background:#f0f4f8;color:#1a2e3f;font-size:14px}
+
+/* HEADER */
+.app-header{background:linear-gradient(135deg,#1a5f9e,#0d3d6b);color:#fff;padding:14px 24px;display:flex;align-items:center;justify-content:space-between}
+.app-header h1{font-size:17px;font-weight:700;letter-spacing:0.3px}
+.header-sub{font-size:11px;opacity:0.7;margin-top:2px}
+
+/* TABS */
+.tabs{display:flex;background:#fff;border-bottom:2px solid #d1dce8;padding:0 24px}
+.tab{padding:12px 20px;font-size:13px;font-weight:600;cursor:pointer;color:#5a7a99;border-bottom:3px solid transparent;margin-bottom:-2px;transition:all 0.2s}
+.tab.active{color:#1a5f9e;border-bottom-color:#1a5f9e}
+.tab-panel{display:none}
+.tab-panel.active{display:block}
+
+/* CONTAINER */
+.container{max-width:1200px;margin:20px auto;padding:0 16px}
+
+/* CARD */
+.card{background:#fff;border-radius:10px;border:1px solid #d1dce8;margin-bottom:20px;overflow:hidden}
+.card-header{background:#1a5f9e;color:#fff;padding:12px 18px;font-size:14px;font-weight:600;display:flex;align-items:center;gap:8px}
+.card-header .icon{font-size:16px}
+.card-body{padding:20px}
+
+/* FORM */
+.section-title{font-size:12px;font-weight:700;color:#1a5f9e;text-transform:uppercase;letter-spacing:0.8px;margin:16px 0 10px;padding-bottom:6px;border-bottom:1.5px solid #e6f1fb}
+.section-title:first-child{margin-top:0}
+.grid{display:grid;gap:12px;margin-bottom:4px}
+.g2{grid-template-columns:1fr 1fr}
+.g3{grid-template-columns:1fr 1fr 1fr}
+.g4{grid-template-columns:1fr 1fr 1fr 1fr}
+.g5{grid-template-columns:repeat(5,1fr)}
+.field{display:flex;flex-direction:column;gap:4px}
+.field label{font-size:11px;color:#5a7a99;font-weight:600;text-transform:uppercase;letter-spacing:0.4px}
+.field label .req{color:#e24b4a}
+.field input,.field select,.field textarea{border:1px solid #c8d8e8;border-radius:6px;padding:8px 10px;font-size:13px;color:#1a2e3f;background:#f8fafc;transition:border-color 0.2s,box-shadow 0.2s}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:#1a5f9e;background:#fff;box-shadow:0 0 0 3px rgba(26,95,158,0.1)}
+.field textarea{resize:vertical;min-height:70px}
+.field input::placeholder,.field textarea::placeholder{color:#aab8c6}
+
+/* SERVICE CHECKBOXES */
+.service-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:4px}
+.service-item{display:flex;align-items:center;gap:8px;background:#f8fafc;border:1px solid #c8d8e8;border-radius:6px;padding:10px 12px;cursor:pointer;transition:all 0.2s}
+.service-item:hover{border-color:#1a5f9e;background:#e6f1fb}
+.service-item.selected{border-color:#1a5f9e;background:#e6f1fb}
+.service-item input[type=checkbox]{width:15px;height:15px;accent-color:#1a5f9e;cursor:pointer}
+.service-item span{font-size:12px;font-weight:500;color:#1a2e3f}
+
+/* PRICING TABLE */
+.pricing-table{width:100%;border-collapse:collapse;margin-top:10px}
+.pricing-table th{background:#eaf1f8;color:#5a7a99;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.4px;padding:8px 10px;text-align:left;border-bottom:1px solid #d1dce8}
+.pricing-table td{padding:8px 10px;border-bottom:1px solid #f0f4f8;vertical-align:middle}
+.pricing-table tr:hover td{background:#f8fafc}
+.pricing-table input{border:1px solid #c8d8e8;border-radius:4px;padding:5px 8px;font-size:12px;width:100%;background:#f8fafc}
+.pricing-table input:focus{outline:none;border-color:#1a5f9e;background:#fff}
+.calc-cell{font-weight:600;color:#1a5f9e;font-size:13px}
+
+/* SUMMARY */
+.summary-box{background:#eaf1f8;border:1px solid #b8d0ea;border-radius:8px;padding:14px 18px;margin-top:14px}
+.summary-row{display:flex;justify-content:space-between;padding:5px 0;font-size:13px;color:#1a2e3f;border-bottom:1px solid #d1dce8}
+.summary-row:last-child{border:none;font-size:15px;font-weight:700;color:#1a5f9e;padding-top:8px}
+.summary-label{color:#5a7a99}
+
+/* BUTTONS */
+.btn-row{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.btn{border:none;border-radius:6px;padding:9px 20px;font-size:13px;font-weight:600;cursor:pointer;transition:all 0.18s;display:flex;align-items:center;gap:6px}
+.btn-primary{background:#1a5f9e;color:#fff}
+.btn-primary:hover{background:#155082}
+.btn-success{background:#1d9e75;color:#fff}
+.btn-success:hover{background:#167a5b}
+.btn-danger{background:#e24b4a;color:#fff}
+.btn-danger:hover{background:#c0392b}
+.btn-secondary{background:#e8eef4;color:#1a5f9e}
+.btn-secondary:hover{background:#d1dce8}
+.btn-warning{background:#ef9f27;color:#fff}
+.btn-warning:hover{background:#d08a1a}
+.btn-sm{padding:5px 12px;font-size:11px}
+
+/* TABLE */
+.toolbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:10px;flex-wrap:wrap}
+.search-box{display:flex;gap:8px;align-items:center;flex:1}
+.search-box input{border:1px solid #c8d8e8;border-radius:6px;padding:7px 12px;font-size:13px;flex:1;max-width:280px;background:#f8fafc}
+.search-box input:focus{outline:none;border-color:#1a5f9e}
+table{width:100%;border-collapse:collapse;font-size:13px}
+thead th{background:#eaf1f8;color:#5a7a99;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.4px;padding:9px 10px;text-align:left;border-bottom:1px solid #d1dce8;white-space:nowrap}
+tbody tr{border-bottom:1px solid #f0f4f8;transition:background 0.15s}
+tbody tr:hover{background:#f5f9fd}
+tbody td{padding:9px 10px;vertical-align:middle}
+.badge{display:inline-block;font-size:10px;font-weight:700;padding:3px 8px;border-radius:20px;white-space:nowrap}
+.badge-paid{background:#d4edda;color:#155724}
+.badge-pending{background:#fff3cd;color:#856404}
+.badge-partial{background:#cfe2ff;color:#084298}
+.service-badge{display:inline-block;background:#e6f1fb;color:#1a5f9e;font-size:10px;padding:2px 6px;border-radius:3px;margin:1px;font-weight:500}
+
+/* STATUS */
+.empty-state{text-align:center;padding:40px;color:#aab8c6}
+.empty-state .icon{font-size:40px;margin-bottom:10px}
+
+/* MODAL */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:200;align-items:center;justify-content:center}
+.overlay.open{display:flex}
+.modal{background:#fff;border-radius:12px;padding:24px;width:700px;max-width:96vw;max-height:90vh;overflow-y:auto;box-shadow:0 12px 40px rgba(0,0,0,0.2)}
+.modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;padding-bottom:12px;border-bottom:1.5px solid #d1dce8}
+.modal-title{font-size:16px;font-weight:700;color:#1a5f9e}
+.close-btn{background:none;border:none;font-size:20px;cursor:pointer;color:#5a7a99;padding:2px 6px}
+.close-btn:hover{color:#e24b4a}
+
+/* PRINT */
+.print-area{display:none}
+@media print{
+  body *{visibility:hidden}
+  .print-area,.print-area *{visibility:visible}
+  .print-area{display:block!important;position:fixed;top:0;left:0;width:100%}
+}
+
+/* STATS */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+.stat-card{background:#fff;border-radius:8px;border:1px solid #d1dce8;padding:14px 16px}
+.stat-val{font-size:22px;font-weight:700;color:#1a5f9e}
+.stat-label{font-size:11px;color:#5a7a99;margin-top:3px;text-transform:uppercase;letter-spacing:0.4px}
+
+@media(max-width:700px){
+  .g2,.g3,.g4,.g5{grid-template-columns:1fr 1fr}
+  .service-grid{grid-template-columns:1fr 1fr}
+  .stats-grid{grid-template-columns:1fr 1fr}
+}
+@media(max-width:480px){
+  .g2,.g3,.g4,.g5,.service-grid{grid-template-columns:1fr}
+  .stats-grid{grid-template-columns:1fr 1fr}
+}
+
+/* LOGIN */
+.login-overlay{display:flex;position:fixed;inset:0;background:linear-gradient(135deg,#0d3d6b,#1a5f9e,#0d3d6b);z-index:9999;align-items:center;justify-content:center}
+.login-box{background:#fff;border-radius:16px;padding:36px 32px;width:360px;max-width:94vw;box-shadow:0 20px 60px rgba(0,0,0,0.3);text-align:center}
+.login-logo{font-size:48px;margin-bottom:8px}
+.login-title{font-size:22px;font-weight:700;color:#1a2e3f;margin-bottom:4px}
+.login-sub{font-size:12px;color:#5a7a99;margin-bottom:28px}
+.login-field{display:flex;flex-direction:column;gap:4px;margin-bottom:14px;text-align:left}
+.login-field label{font-size:11px;font-weight:700;color:#5a7a99;text-transform:uppercase;letter-spacing:0.5px}
+.login-field input{border:1.5px solid #c8d8e8;border-radius:8px;padding:11px 14px;font-size:14px;color:#1a2e3f;background:#f8fafc;transition:border-color 0.2s}
+.login-field input:focus{outline:none;border-color:#1a5f9e;background:#fff;box-shadow:0 0 0 3px rgba(26,95,158,0.12)}
+.login-btn{width:100%;background:linear-gradient(135deg,#1a5f9e,#0d3d6b);color:#fff;border:none;border-radius:8px;padding:13px;font-size:14px;font-weight:700;cursor:pointer;margin-top:6px;transition:opacity 0.2s}
+.login-btn:hover{opacity:0.9}
+.login-error{background:#fce8e8;color:#c0392b;border-radius:6px;padding:8px 12px;font-size:12px;margin-top:10px;display:none}
+.login-error.show{display:block}
+.shake{animation:shake 0.4s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.logout-btn{background:rgba(255,255,255,0.15);color:#fff;border:1px solid rgba(255,255,255,0.3);border-radius:5px;padding:5px 12px;font-size:12px;cursor:pointer;font-weight:600}
+.logout-btn:hover{background:rgba(255,255,255,0.25)}
+</style>
+</head>
+<body>
+
+<!-- LOGIN SCREEN -->
+<div class="login-overlay" id="loginOverlay">
+  <div class="login-box" id="loginBox">
+    <div class="login-logo">⚡</div>
+    <div class="login-title">QuotePro</div>
+    <div class="login-sub">3D Printing · PCB Design · Model Design<br>Authorized access only</div>
+    <div class="login-field">
+      <label>Username</label>
+      <input type="text" id="loginUser" placeholder="Enter username" autocomplete="off">
+    </div>
+    <div class="login-field">
+      <label>Password</label>
+      <input type="password" id="loginPass" placeholder="Enter password" onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+    <button class="login-btn" onclick="doLogin()">🔐 Login</button>
+    <div class="login-error" id="loginError">❌ Invalid username or password!</div>
+  </div>
+</div>
+
+<div class="app-header">
+  <div>
+    <h1>⚙️ Quotation Manager</h1>
+    <div class="header-sub">3D Printing · PCB Design · Model Design</div>
+  </div>
+  <div style="display:flex;align-items:center;gap:12px">
+    <div style="font-size:12px;opacity:0.8" id="headerDate"></div>
+    <button class="logout-btn" onclick="doLogout()">🚪 Logout</button>
+  </div>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="switchTab('new')">➕ New Quotation</div>
+  <div class="tab" onclick="switchTab('list')">📋 All Quotations</div>
+  <div class="tab" onclick="switchTab('stats')">📊 Summary</div>
+</div>
+
+<!-- ===================== NEW QUOTATION ===================== -->
+<div class="tab-panel active" id="tab-new">
+<div class="container">
+  <div class="card">
+    <div class="card-header"><span class="icon">📄</span> Quotation Details</div>
+    <div class="card-body">
+
+      <div class="section-title">📋 Quotation Info</div>
+      <div class="grid g3">
+        <div class="field">
+          <label>Date <span class="req">*</span></label>
+          <input type="date" id="qDate">
+        </div>
+        <div class="field">
+          <label>Quotation No <span class="req">*</span></label>
+          <input type="text" id="qNo" placeholder="e.g. QT-0001">
+        </div>
+        <div class="field">
+          <label>Delivery Type</label>
+          <select id="qDelivery">
+            <option value="">Select...</option>
+            <option value="Pickup">🏪 Pickup</option>
+            <option value="Courier">🚚 Courier</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="section-title">👤 Customer Details</div>
+      <div class="grid g2">
+        <div class="field">
+          <label>Customer Name <span class="req">*</span></label>
+          <input type="text" id="cName" placeholder="Full name">
+        </div>
+        <div class="field">
+          <label>Phone Number <span class="req">*</span></label>
+          <input type="tel" id="cPhone" placeholder="07X XXX XXXX">
+        </div>
+      </div>
+      <div class="grid g2">
+        <div class="field">
+          <label>Gmail / Email</label>
+          <input type="email" id="cEmail" placeholder="example@gmail.com">
+        </div>
+        <div class="field">
+          <label>Delivery Address</label>
+          <input type="text" id="cAddress" placeholder="Street, City">
+        </div>
+      </div>
+
+      <div class="section-title">🛠️ Service Type</div>
+      <div class="service-grid" id="serviceGrid">
+        <label class="service-item" onclick="toggleService(this)">
+          <input type="checkbox" value="3D Printing - Single Colour"> <span>🖨️ 3D Printing<br><small style="color:#5a7a99">Single Colour</small></span>
+        </label>
+        <label class="service-item" onclick="toggleService(this)">
+          <input type="checkbox" value="3D Printing - Multi Colour"> <span>🌈 3D Printing<br><small style="color:#5a7a99">Multi Colour</small></span>
+        </label>
+        <label class="service-item" onclick="toggleService(this)">
+          <input type="checkbox" value="Model Designing"> <span>🎨 Model<br><small style="color:#5a7a99">Designing</small></span>
+        </label>
+        <label class="service-item" onclick="toggleService(this)">
+          <input type="checkbox" value="PCB Design"> <span>🔌 PCB<br><small style="color:#5a7a99">Design</small></span>
+        </label>
+        <label class="service-item" onclick="toggleService(this)">
+          <input type="checkbox" value="PCB Fabrication"> <span>⚡ PCB<br><small style="color:#5a7a99">Fabrication</small></span>
+        </label>
+      </div>
+
+      <div class="section-title">💰 Pricing Details</div>
+      <table class="pricing-table">
+        <thead>
+          <tr>
+            <th>Job Description</th>
+            <th style="width:80px">Hrs</th>
+            <th style="width:80px">Min</th>
+            <th style="width:90px">Gram</th>
+            <th style="width:100px">Total Time</th>
+            <th style="width:110px">Time Price (Rs)</th>
+            <th style="width:110px">Gram Price (Rs)</th>
+            <th style="width:110px">Total (Rs)</th>
+          </tr>
+        </thead>
+        <tbody id="pricingBody">
+          <tr>
+            <td><input type="text" placeholder="Job description" class="job-desc"></td>
+            <td><input type="number" min="0" placeholder="0" class="p-hr" oninput="calcRow(this)"></td>
+            <td><input type="number" min="0" placeholder="0" class="p-min" oninput="calcRow(this)"></td>
+            <td><input type="number" min="0" step="0.1" placeholder="0" class="p-gram" oninput="calcRow(this)"></td>
+            <td class="calc-cell total-time">—</td>
+            <td><input type="number" min="0" step="0.01" placeholder="0.00" class="p-timeprice" oninput="calcRow(this)"></td>
+            <td><input type="number" min="0" step="0.01" placeholder="0.00" class="p-gramprice" oninput="calcRow(this)"></td>
+            <td class="calc-cell row-total">—</td>
+          </tr>
+        </tbody>
+      </table>
+      <div style="margin-top:8px">
+        <button class="btn btn-secondary btn-sm" onclick="addPricingRow()">+ Add Row</button>
+      </div>
+
+      <div class="grid g3" style="margin-top:14px">
+        <div class="field">
+          <label>Discount (Rs)</label>
+          <input type="number" id="discount" min="0" placeholder="0.00" oninput="calcSummary()">
+        </div>
+        <div class="field">
+          <label>Payment Status</label>
+          <select id="payStatus">
+            <option value="Pending">⏳ Pending</option>
+            <option value="Partial">💳 Partial</option>
+            <option value="Paid">✅ Paid</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Paid Amount (Rs)</label>
+          <input type="number" id="paidAmt" min="0" placeholder="0.00" oninput="calcSummary()">
+        </div>
+      </div>
+
+      <div class="field" style="margin-top:12px">
+        <label>Notes</label>
+        <textarea id="notes" placeholder="Additional notes, special instructions..."></textarea>
+      </div>
+
+      <div class="summary-box" id="summaryBox">
+        <div class="summary-row"><span class="summary-label">Subtotal</span><span id="s-subtotal">Rs 0.00</span></div>
+        <div class="summary-row"><span class="summary-label">Discount</span><span id="s-discount" style="color:#e24b4a">- Rs 0.00</span></div>
+        <div class="summary-row"><span class="summary-label">Per Gram Total</span><span id="s-gram">Rs 0.00</span></div>
+        <div class="summary-row"><span class="summary-label">Per Hour Total</span><span id="s-hour">Rs 0.00</span></div>
+        <div class="summary-row"><span>FINAL TOTAL</span><span id="s-final">Rs 0.00</span></div>
+        <div class="summary-row"><span class="summary-label">Paid</span><span id="s-paid" style="color:#1d9e75">Rs 0.00</span></div>
+        <div class="summary-row"><span class="summary-label">Balance Due</span><span id="s-balance" style="color:#e24b4a">Rs 0.00</span></div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="saveQuotation()">💾 Save Quotation</button>
+        <button class="btn btn-secondary" onclick="resetForm()">🔄 Reset</button>
+        <button class="btn btn-success" onclick="previewCurrent()">👁️ Preview</button>
+        <button class="btn btn-warning" onclick="downloadCurrentReport()">📥 Download Report</button>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ===================== LIST ===================== -->
+<div class="tab-panel" id="tab-list">
+<div class="container">
+  <div class="card">
+    <div class="card-header"><span class="icon">📋</span> All Quotations</div>
+    <div class="card-body">
+      <div class="toolbar">
+        <div class="search-box">
+          <input type="text" id="searchInput" placeholder="🔍 Search by name, quotation no..." oninput="renderList()">
+          <select id="filterService" onchange="renderList()" style="border:1px solid #c8d8e8;border-radius:6px;padding:7px 10px;font-size:12px;background:#f8fafc">
+            <option value="">All Services</option>
+            <option>3D Printing - Single Colour</option>
+            <option>3D Printing - Multi Colour</option>
+            <option>Model Designing</option>
+            <option>PCB Design</option>
+            <option>PCB Fabrication</option>
+          </select>
+          <select id="filterStatus" onchange="renderList()" style="border:1px solid #c8d8e8;border-radius:6px;padding:7px 10px;font-size:12px;background:#f8fafc">
+            <option value="">All Status</option>
+            <option>Paid</option>
+            <option>Pending</option>
+            <option>Partial</option>
+          </select>
+        </div>
+        <button class="btn btn-danger btn-sm" onclick="clearAll()">🗑 Clear All</button>
+      </div>
+      <div style="overflow-x:auto">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Date</th>
+            <th>Quot. No</th>
+            <th>Customer</th>
+            <th>Phone</th>
+            <th>Services</th>
+            <th>Delivery</th>
+            <th>Final (Rs)</th>
+            <th>Paid (Rs)</th>
+            <th>Balance</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="listBody"></tbody>
+      </table>
+      </div>
+      <div id="emptyState" class="empty-state" style="display:none">
+        <div class="icon">📭</div>
+        <div>No quotations found</div>
+        <div style="font-size:12px;margin-top:4px">Add a new quotation to get started</div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ===================== STATS ===================== -->
+<div class="tab-panel" id="tab-stats">
+<div class="container">
+  <div class="stats-grid" id="statsGrid"></div>
+  <div class="card">
+    <div class="card-header"><span class="icon">📊</span> Service Breakdown</div>
+    <div class="card-body" id="statsBody"></div>
+  </div>
+</div>
+</div>
+
+<!-- VIEW MODAL -->
+<div class="overlay" id="viewOverlay">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">📄 Quotation Details</div>
+      <button class="close-btn" onclick="closeModal()">✕</button>
+    </div>
+    <div id="modalContent"></div>
+    <div class="btn-row" style="margin-top:14px">
+      <button class="btn btn-secondary" onclick="closeModal()">Close</button>
+      <button class="btn btn-warning" onclick="printQuot()">🖨️ Print</button>
+    </div>
+  </div>
+</div>
+
+<div class="print-area" id="printArea"></div>
+
+<!-- PREVIEW MODAL -->
+<div class="overlay" id="previewOverlay">
+  <div class="modal" style="width:800px;max-width:98vw">
+    <div class="modal-header">
+      <div class="modal-title">👁️ Quotation Preview</div>
+      <button class="close-btn" onclick="closePreview()">✕</button>
+    </div>
+    <div id="previewContent"></div>
+    <div class="btn-row" style="margin-top:16px">
+      <button class="btn btn-secondary" onclick="closePreview()">Close</button>
+      <button class="btn btn-warning" onclick="downloadCurrentReport()">📥 Download Report</button>
+      <button class="btn btn-primary" onclick="saveAndClose()">💾 Save Quotation</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ---- DATA ----
+let quotations = JSON.parse(localStorage.getItem('quotations') || '[]');
+let editIdx = -1;
+
+// ---- LOGIN SYSTEM ----
+const USERS = {
+  'Sakith': 'Sakith@123',
+};
+
+function doLogin() {
+  const user = document.getElementById('loginUser').value.trim();
+  const pass = document.getElementById('loginPass').value;
+  const err = document.getElementById('loginError');
+  if (USERS[user] && USERS[user] === pass) {
+    sessionStorage.setItem('qpro_auth', btoa(user));
+    document.getElementById('loginOverlay').style.display = 'none';
+    err.classList.remove('show');
+    initApp();
+  } else {
+    err.classList.add('show');
+    const box = document.getElementById('loginBox');
+    box.classList.remove('shake');
+    void box.offsetWidth;
+    box.classList.add('shake');
+    document.getElementById('loginPass').value = '';
+  }
+}
+
+function doLogout() {
+  if(confirm('Logout කරන්නද?')) {
+    sessionStorage.removeItem('qpro_auth');
+    location.reload();
+  }
+}
+
+function checkAuth() {
+  const auth = sessionStorage.getItem('qpro_auth');
+  if (auth) {
+    document.getElementById('loginOverlay').style.display = 'none';
+    initApp();
+  }
+}
+
+// ---- INIT ----
+function initApp() {
+document.getElementById('qDate').value = new Date().toISOString().split('T')[0];
+document.getElementById('qNo').value = 'QT-' + String(quotations.length + 1).padStart(4,'0');
+document.getElementById('headerDate').textContent = new Date().toLocaleDateString('en-GB',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+}
+checkAuth();
+
+// ---- TABS ----
+function switchTab(t) {
+  document.querySelectorAll('.tab').forEach((el,i) => el.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(el => el.classList.remove('active'));
+  const tabs = ['new','list','stats'];
+  document.querySelectorAll('.tab')[tabs.indexOf(t)].classList.add('active');
+  document.getElementById('tab-'+t).classList.add('active');
+  if(t==='list') renderList();
+  if(t==='stats') renderStats();
+}
+
+// ---- SERVICE TOGGLE ----
+function toggleService(label) {
+  label.classList.toggle('selected');
+}
+
+// ---- PRICING CALC ----
+function calcRow(el) {
+  const row = el.closest('tr');
+  const hr = parseFloat(row.querySelector('.p-hr').value) || 0;
+  const min = parseFloat(row.querySelector('.p-min').value) || 0;
+  const gram = parseFloat(row.querySelector('.p-gram').value) || 0;
+  const timePrice = parseFloat(row.querySelector('.p-timeprice').value) || 0;
+  const gramPrice = parseFloat(row.querySelector('.p-gramprice').value) || 0;
+  const totalTime = hr + (min/60);
+  row.querySelector('.total-time').textContent = `${hr}h ${min}m`;
+  const rowTotal = (totalTime * timePrice) + (gram * gramPrice);
+  row.querySelector('.row-total').textContent = 'Rs ' + rowTotal.toFixed(2);
+  calcSummary();
+}
+
+function calcSummary() {
+  let subtotal = 0, gramTotal = 0, hourTotal = 0;
+  document.querySelectorAll('#pricingBody tr').forEach(row => {
+    const hr = parseFloat(row.querySelector('.p-hr').value) || 0;
+    const min = parseFloat(row.querySelector('.p-min').value) || 0;
+    const gram = parseFloat(row.querySelector('.p-gram').value) || 0;
+    const timePrice = parseFloat(row.querySelector('.p-timeprice').value) || 0;
+    const gramPrice = parseFloat(row.querySelector('.p-gramprice').value) || 0;
+    const totalTime = hr + (min/60);
+    const tPart = totalTime * timePrice;
+    const gPart = gram * gramPrice;
+    hourTotal += tPart;
+    gramTotal += gPart;
+    subtotal += tPart + gPart;
+  });
+  const discount = parseFloat(document.getElementById('discount').value) || 0;
+  const paid = parseFloat(document.getElementById('paidAmt').value) || 0;
+  const final = Math.max(0, subtotal - discount);
+  const balance = Math.max(0, final - paid);
+  document.getElementById('s-subtotal').textContent = 'Rs ' + subtotal.toFixed(2);
+  document.getElementById('s-discount').textContent = '- Rs ' + discount.toFixed(2);
+  document.getElementById('s-gram').textContent = 'Rs ' + gramTotal.toFixed(2);
+  document.getElementById('s-hour').textContent = 'Rs ' + hourTotal.toFixed(2);
+  document.getElementById('s-final').textContent = 'Rs ' + final.toFixed(2);
+  document.getElementById('s-paid').textContent = 'Rs ' + paid.toFixed(2);
+  document.getElementById('s-balance').textContent = 'Rs ' + balance.toFixed(2);
+}
+
+function addPricingRow() {
+  const row = document.createElement('tr');
+  row.innerHTML = `
+    <td><input type="text" placeholder="Job description" class="job-desc"></td>
+    <td><input type="number" min="0" placeholder="0" class="p-hr" oninput="calcRow(this)"></td>
+    <td><input type="number" min="0" placeholder="0" class="p-min" oninput="calcRow(this)"></td>
+    <td><input type="number" min="0" step="0.1" placeholder="0" class="p-gram" oninput="calcRow(this)"></td>
+    <td class="calc-cell total-time">—</td>
+    <td><input type="number" min="0" step="0.01" placeholder="0.00" class="p-timeprice" oninput="calcRow(this)"></td>
+    <td><input type="number" min="0" step="0.01" placeholder="0.00" class="p-gramprice" oninput="calcRow(this)"></td>
+    <td class="calc-cell row-total">—</td>`;
+  document.getElementById('pricingBody').appendChild(row);
+}
+
+// ---- SAVE ----
+function saveQuotation() {
+  const qNo = document.getElementById('qNo').value.trim();
+  const cName = document.getElementById('cName').value.trim();
+  const cPhone = document.getElementById('cPhone').value.trim();
+  if (!qNo || !cName || !cPhone) { alert('Please fill Quotation No, Customer Name and Phone!'); return; }
+
+  // Get services
+  const services = [...document.querySelectorAll('#serviceGrid input:checked')].map(c => c.value);
+
+  // Get pricing rows
+  const rows = [];
+  document.querySelectorAll('#pricingBody tr').forEach(row => {
+    const job = row.querySelector('.job-desc').value.trim();
+    if (!job) return;
+    const hr = parseFloat(row.querySelector('.p-hr').value)||0;
+    const min = parseFloat(row.querySelector('.p-min').value)||0;
+    const gram = parseFloat(row.querySelector('.p-gram').value)||0;
+    const timePrice = parseFloat(row.querySelector('.p-timeprice').value)||0;
+    const gramPrice = parseFloat(row.querySelector('.p-gramprice').value)||0;
+    const totalTime = hr + (min/60);
+    const total = (totalTime*timePrice) + (gram*gramPrice);
+    rows.push({ job, hr, min, gram, timePrice, gramPrice, total });
+  });
+
+  const subtotal = rows.reduce((a,r) => a+r.total, 0);
+  const discount = parseFloat(document.getElementById('discount').value)||0;
+  const final = Math.max(0, subtotal - discount);
+  const paid = parseFloat(document.getElementById('paidAmt').value)||0;
+  const balance = Math.max(0, final - paid);
+
+  const q = {
+    id: Date.now(),
+    date: document.getElementById('qDate').value,
+    qNo,
+    delivery: document.getElementById('qDelivery').value,
+    cName, cPhone,
+    cEmail: document.getElementById('cEmail').value,
+    cAddress: document.getElementById('cAddress').value,
+    services,
+    rows,
+    subtotal, discount, final, paid, balance,
+    payStatus: document.getElementById('payStatus').value,
+    notes: document.getElementById('notes').value,
+  };
+
+  if (editIdx >= 0) {
+    quotations[editIdx] = q;
+    editIdx = -1;
+  } else {
+    quotations.push(q);
+  }
+  localStorage.setItem('quotations', JSON.stringify(quotations));
+  alert('✅ Quotation saved successfully!');
+  resetForm();
+  switchTab('list');
+}
+
+function resetForm() {
+  document.getElementById('qDate').value = new Date().toISOString().split('T')[0];
+  document.getElementById('qNo').value = 'QT-' + String(quotations.length + 1).padStart(4,'0');
+  ['qDelivery','cName','cPhone','cEmail','cAddress','discount','paidAmt','notes'].forEach(id => {
+    const el = document.getElementById(id);
+    el.value = el.tagName === 'SELECT' ? '' : '';
+  });
+  document.getElementById('payStatus').value = 'Pending';
+  document.querySelectorAll('#serviceGrid .service-item').forEach(el => { el.classList.remove('selected'); el.querySelector('input').checked = false; });
+  document.getElementById('pricingBody').innerHTML = `<tr>
+    <td><input type="text" placeholder="Job description" class="job-desc"></td>
+    <td><input type="number" min="0" placeholder="0" class="p-hr" oninput="calcRow(this)"></td>
+    <td><input type="number" min="0" placeholder="0" class="p-min" oninput="calcRow(this)"></td>
+    <td><input type="number" min="0" step="0.1" placeholder="0" class="p-gram" oninput="calcRow(this)"></td>
+    <td class="calc-cell total-time">—</td>
+    <td><input type="number" min="0" step="0.01" placeholder="0.00" class="p-timeprice" oninput="calcRow(this)"></td>
+    <td><input type="number" min="0" step="0.01" placeholder="0.00" class="p-gramprice" oninput="calcRow(this)"></td>
+    <td class="calc-cell row-total">—</td></tr>`;
+  calcSummary();
+}
+
+// ---- LIST ----
+function renderList() {
+  const search = document.getElementById('searchInput').value.toLowerCase();
+  const svc = document.getElementById('filterService').value;
+  const status = document.getElementById('filterStatus').value;
+  let filtered = quotations.filter(q => {
+    const matchSearch = q.cName.toLowerCase().includes(search) || q.qNo.toLowerCase().includes(search);
+    const matchSvc = !svc || q.services.includes(svc);
+    const matchStatus = !status || q.payStatus === status;
+    return matchSearch && matchSvc && matchStatus;
+  });
+  const tbody = document.getElementById('listBody');
+  tbody.innerHTML = '';
+  document.getElementById('emptyState').style.display = filtered.length ? 'none' : 'block';
+  filtered.forEach((q, i) => {
+    const statusClass = q.payStatus === 'Paid' ? 'badge-paid' : q.payStatus === 'Partial' ? 'badge-partial' : 'badge-pending';
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${i+1}</td>
+      <td>${q.date}</td>
+      <td style="font-weight:600;color:#1a5f9e">${q.qNo}</td>
+      <td><div style="font-weight:500">${q.cName}</div><div style="font-size:11px;color:#5a7a99">${q.cEmail||''}</div></td>
+      <td>${q.cPhone}</td>
+      <td>${q.services.map(s=>`<span class="service-badge">${s}</span>`).join('')||'—'}</td>
+      <td>${q.delivery||'—'}</td>
+      <td style="font-weight:600">Rs ${q.final.toFixed(2)}</td>
+      <td style="color:#1d9e75">Rs ${q.paid.toFixed(2)}</td>
+      <td style="color:#e24b4a">Rs ${q.balance.toFixed(2)}</td>
+      <td><span class="badge ${statusClass}">${q.payStatus}</span></td>
+      <td>
+        <button class="btn btn-secondary btn-sm" onclick="viewQuot(${quotations.indexOf(q)})">👁</button>
+        <button class="btn btn-warning btn-sm" onclick="editQuot(${quotations.indexOf(q)})">✏️</button>
+        <button class="btn btn-danger btn-sm" onclick="delQuot(${quotations.indexOf(q)})">🗑</button>
+      </td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+function delQuot(i) {
+  if (confirm('Delete this quotation?')) { quotations.splice(i,1); localStorage.setItem('quotations',JSON.stringify(quotations)); renderList(); }
+}
+function clearAll() {
+  if (quotations.length === 0) return;
+  if (confirm('Delete ALL quotations? This cannot be undone!')) { quotations=[]; localStorage.setItem('quotations','[]'); renderList(); }
+}
+
+// ---- VIEW ----
+function viewQuot(i) {
+  const q = quotations[i];
+  document.getElementById('modalContent').innerHTML = `
+    <div class="grid g3" style="margin-bottom:12px">
+      <div><div style="font-size:11px;color:#5a7a99">DATE</div><div style="font-weight:600">${q.date}</div></div>
+      <div><div style="font-size:11px;color:#5a7a99">QUOT. NO</div><div style="font-weight:600;color:#1a5f9e">${q.qNo}</div></div>
+      <div><div style="font-size:11px;color:#5a7a99">DELIVERY</div><div>${q.delivery||'—'}</div></div>
+    </div>
+    <div style="background:#f8fafc;border-radius:6px;padding:12px;margin-bottom:12px">
+      <div style="font-size:12px;font-weight:700;color:#1a5f9e;margin-bottom:8px">CUSTOMER</div>
+      <div style="font-weight:600;font-size:15px">${q.cName}</div>
+      <div style="color:#5a7a99;font-size:12px;margin-top:4px">📞 ${q.cPhone} &nbsp;|&nbsp; ✉️ ${q.cEmail||'—'}</div>
+      <div style="color:#5a7a99;font-size:12px;margin-top:2px">📍 ${q.cAddress||'—'}</div>
+    </div>
+    <div style="margin-bottom:12px">
+      <div style="font-size:12px;font-weight:700;color:#1a5f9e;margin-bottom:6px">SERVICES</div>
+      ${q.services.map(s=>`<span class="service-badge">${s}</span>`).join(' ')||'—'}
+    </div>
+    <table class="pricing-table" style="margin-bottom:12px">
+      <thead><tr><th>Job</th><th>Hrs</th><th>Min</th><th>Gram</th><th>Time Price</th><th>Gram Price</th><th>Total</th></tr></thead>
+      <tbody>${q.rows.map(r=>`<tr><td>${r.job}</td><td>${r.hr}</td><td>${r.min}</td><td>${r.gram}</td><td>Rs ${r.timePrice.toFixed(2)}</td><td>Rs ${r.gramPrice.toFixed(2)}</td><td style="font-weight:600">Rs ${r.total.toFixed(2)}</td></tr>`).join('')}</tbody>
+    </table>
+    <div class="summary-box">
+      <div class="summary-row"><span class="summary-label">Subtotal</span><span>Rs ${q.subtotal.toFixed(2)}</span></div>
+      <div class="summary-row"><span class="summary-label">Discount</span><span style="color:#e24b4a">- Rs ${q.discount.toFixed(2)}</span></div>
+      <div class="summary-row"><span>Final Total</span><span style="font-weight:700;color:#1a5f9e">Rs ${q.final.toFixed(2)}</span></div>
+      <div class="summary-row"><span class="summary-label">Paid</span><span style="color:#1d9e75">Rs ${q.paid.toFixed(2)}</span></div>
+      <div class="summary-row"><span class="summary-label">Balance</span><span style="color:#e24b4a">Rs ${q.balance.toFixed(2)}</span></div>
+    </div>
+    ${q.notes ? `<div style="margin-top:12px;background:#fff8e6;border-left:3px solid #ef9f27;padding:8px 12px;border-radius:0 4px 4px 0;font-size:12px;color:#633806">📝 ${q.notes}</div>` : ''}
+  `;
+  document.getElementById('viewOverlay').classList.add('open');
+  window._printQ = q;
+}
+
+function editQuot(i) {
+  const q = quotations[i];
+  editIdx = i;
+  switchTab('new');
+  setTimeout(() => {
+    document.getElementById('qDate').value = q.date;
+    document.getElementById('qNo').value = q.qNo;
+    document.getElementById('qDelivery').value = q.delivery||'';
+    document.getElementById('cName').value = q.cName;
+    document.getElementById('cPhone').value = q.cPhone;
+    document.getElementById('cEmail').value = q.cEmail||'';
+    document.getElementById('cAddress').value = q.cAddress||'';
+    document.getElementById('discount').value = q.discount||'';
+    document.getElementById('paidAmt').value = q.paid||'';
+    document.getElementById('payStatus').value = q.payStatus;
+    document.getElementById('notes').value = q.notes||'';
+    // services
+    document.querySelectorAll('#serviceGrid .service-item').forEach(el => {
+      const val = el.querySelector('input').value;
+      if(q.services.includes(val)){el.classList.add('selected');el.querySelector('input').checked=true;}
+    });
+    // rows
+    document.getElementById('pricingBody').innerHTML = '';
+    q.rows.forEach(r => {
+      addPricingRow();
+      const rows = document.querySelectorAll('#pricingBody tr');
+      const row = rows[rows.length-1];
+      row.querySelector('.job-desc').value = r.job;
+      row.querySelector('.p-hr').value = r.hr;
+      row.querySelector('.p-min').value = r.min;
+      row.querySelector('.p-gram').value = r.gram;
+      row.querySelector('.p-timeprice').value = r.timePrice;
+      row.querySelector('.p-gramprice').value = r.gramPrice;
+      row.querySelector('.total-time').textContent = `${r.hr}h ${r.min}m`;
+      row.querySelector('.row-total').textContent = 'Rs '+r.total.toFixed(2);
+    });
+    calcSummary();
+  }, 100);
+}
+
+function closeModal() { document.getElementById('viewOverlay').classList.remove('open'); }
+function closePreview() { document.getElementById('previewOverlay').classList.remove('open'); }
+function saveAndClose() { closePreview(); saveQuotation(); }
+
+// ---- BUILD QUOTATION HTML (shared by preview + download) ----
+function buildCurrentQuotData() {
+  const rows = [];
+  document.querySelectorAll('#pricingBody tr').forEach(row => {
+    const job = row.querySelector('.job-desc').value.trim();
+    if (!job) return;
+    const hr = parseFloat(row.querySelector('.p-hr').value)||0;
+    const min = parseFloat(row.querySelector('.p-min').value)||0;
+    const gram = parseFloat(row.querySelector('.p-gram').value)||0;
+    const timePrice = parseFloat(row.querySelector('.p-timeprice').value)||0;
+    const gramPrice = parseFloat(row.querySelector('.p-gramprice').value)||0;
+    const totalTime = hr + (min/60);
+    const total = (totalTime*timePrice)+(gram*gramPrice);
+    rows.push({job,hr,min,gram,timePrice,gramPrice,total});
+  });
+  const subtotal = rows.reduce((a,r)=>a+r.total,0);
+  const discount = parseFloat(document.getElementById('discount').value)||0;
+  const final = Math.max(0,subtotal-discount);
+  const paid = parseFloat(document.getElementById('paidAmt').value)||0;
+  const balance = Math.max(0,final-paid);
+  const services = [...document.querySelectorAll('#serviceGrid input:checked')].map(c=>c.value);
+  return {
+    date: document.getElementById('qDate').value,
+    qNo: document.getElementById('qNo').value,
+    delivery: document.getElementById('qDelivery').value,
+    cName: document.getElementById('cName').value||'—',
+    cPhone: document.getElementById('cPhone').value||'—',
+    cEmail: document.getElementById('cEmail').value||'—',
+    cAddress: document.getElementById('cAddress').value||'—',
+    services, rows, subtotal, discount, final, paid, balance,
+    payStatus: document.getElementById('payStatus').value,
+    notes: document.getElementById('notes').value
+  };
+}
+
+function buildReportHTML(q, forPrint=false) {
+  const statusColor = q.payStatus==='Paid'?'#1d9e75':q.payStatus==='Partial'?'#ef9f27':'#e24b4a';
+  const statusBg = q.payStatus==='Paid'?'#d4edda':q.payStatus==='Partial'?'#fff3cd':'#fce8e8';
+  return `
+  <div style="font-family:'Segoe UI',Arial,sans-serif;max-width:750px;margin:0 auto;${forPrint?'padding:0':''}">
+    <!-- Header Banner -->
+    <div style="background:linear-gradient(135deg,#1a5f9e,#0d3d6b);color:#fff;padding:24px 28px;border-radius:10px 10px 0 0;display:flex;justify-content:space-between;align-items:center">
+      <div>
+        <div style="font-size:22px;font-weight:700;letter-spacing:0.5px">⚙️ QuotePro</div>
+        <div style="font-size:12px;opacity:0.75;margin-top:3px">3D Printing · PCB Design · Model Design</div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-size:18px;font-weight:700">${q.qNo}</div>
+        <div style="font-size:12px;opacity:0.75">${q.date}</div>
+        <span style="display:inline-block;margin-top:6px;background:${statusBg};color:${statusColor};padding:3px 12px;border-radius:20px;font-size:11px;font-weight:700">${q.payStatus}</span>
+      </div>
+    </div>
+
+    <!-- Customer + Delivery -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid #d1dce8;border-top:none">
+      <div style="padding:16px 20px;border-right:1px solid #d1dce8;background:#f8fafc">
+        <div style="font-size:11px;font-weight:700;color:#1a5f9e;text-transform:uppercase;letter-spacing:0.8px;margin-bottom:10px">👤 Customer Details</div>
+        <div style="font-size:16px;font-weight:600;color:#1a2e3f;margin-bottom:6px">${q.cName}</div>
+        <div style="font-size:13px;color:#5a7a99;line-height:1.8">
+          📞 ${q.cPhone}<br>
+          ✉️ ${q.cEmail}<br>
+          📍 ${q.cAddress}
+        </div>
+      </div>
+      <div style="padding:16px 20px;background:#f8fafc">
+        <div style="font-size:11px;font-weight:700;color:#1a5f9e;text-transform:uppercase;letter-spacing:0.8px;margin-bottom:10px">🚚 Delivery Info</div>
+        <div style="font-size:13px;color:#1a2e3f;line-height:1.8">
+          <span style="background:#e6f1fb;color:#1a5f9e;padding:3px 10px;border-radius:4px;font-weight:600;font-size:12px">${q.delivery||'Not specified'}</span>
+        </div>
+        <div style="margin-top:12px">
+          <div style="font-size:11px;font-weight:700;color:#1a5f9e;text-transform:uppercase;letter-spacing:0.8px;margin-bottom:8px">🛠️ Services</div>
+          ${q.services.map(s=>`<span style="display:inline-block;background:#e6f1fb;color:#1a5f9e;font-size:11px;padding:3px 8px;border-radius:3px;margin:2px;font-weight:500">${s}</span>`).join('')||'<span style="color:#aab8c6">None selected</span>'}
+        </div>
+      </div>
+    </div>
+
+    <!-- Pricing Table -->
+    <div style="border:1px solid #d1dce8;border-top:none">
+      <div style="background:#1a5f9e;color:#fff;padding:10px 20px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.8px">💰 Pricing Details</div>
+      <table style="width:100%;border-collapse:collapse;font-size:13px">
+        <thead>
+          <tr style="background:#eaf1f8">
+            <th style="padding:9px 12px;text-align:left;color:#5a7a99;font-size:11px;font-weight:700;text-transform:uppercase;border-bottom:1px solid #d1dce8">Job Description</th>
+            <th style="padding:9px 12px;text-align:center;color:#5a7a99;font-size:11px;font-weight:700;text-transform:uppercase;border-bottom:1px solid #d1dce8">Hrs</th>
+            <th style="padding:9px 12px;text-align:center;color:#5a7a99;font-size:11px;font-weight:700;text-transform:uppercase;border-bottom:1px solid #d1dce8">Min</th>
+            <th style="padding:9px 12px;text-align:center;color:#5a7a99;font-size:11px;font-weight:700;text-transform:uppercase;border-bottom:1px solid #d1dce8">Gram</th>
+            <th style="padding:9px 12px;text-align:right;color:#5a7a99;font-size:11px;font-weight:700;text-transform:uppercase;border-bottom:1px solid #d1dce8">Time Price</th>
+            <th style="padding:9px 12px;text-align:right;color:#5a7a99;font-size:11px;font-weight:700;text-transform:uppercase;border-bottom:1px solid #d1dce8">Gram Price</th>
+            <th style="padding:9px 12px;text-align:right;color:#5a7a99;font-size:11px;font-weight:700;text-transform:uppercase;border-bottom:1px solid #d1dce8">Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${q.rows.length ? q.rows.map((r,i)=>`
+          <tr style="background:${i%2===0?'#fff':'#f8fafc'};border-bottom:1px solid #f0f4f8">
+            <td style="padding:10px 12px;font-weight:500;color:#1a2e3f">${r.job}</td>
+            <td style="padding:10px 12px;text-align:center;color:#5a7a99">${r.hr}</td>
+            <td style="padding:10px 12px;text-align:center;color:#5a7a99">${r.min}</td>
+            <td style="padding:10px 12px;text-align:center;color:#5a7a99">${r.gram}</td>
+            <td style="padding:10px 12px;text-align:right;color:#5a7a99">Rs ${r.timePrice.toFixed(2)}</td>
+            <td style="padding:10px 12px;text-align:right;color:#5a7a99">Rs ${r.gramPrice.toFixed(2)}</td>
+            <td style="padding:10px 12px;text-align:right;font-weight:700;color:#1a5f9e">Rs ${r.total.toFixed(2)}</td>
+          </tr>`).join('') : '<tr><td colspan="7" style="padding:20px;text-align:center;color:#aab8c6">No pricing rows added</td></tr>'}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Summary -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid #d1dce8;border-top:none">
+      <div style="padding:16px 20px;background:#f8fafc;border-right:1px solid #d1dce8">
+        ${q.notes ? `
+        <div style="font-size:11px;font-weight:700;color:#1a5f9e;text-transform:uppercase;letter-spacing:0.8px;margin-bottom:8px">📝 Notes</div>
+        <div style="font-size:13px;color:#5a7a99;line-height:1.6;background:#fff8e6;border-left:3px solid #ef9f27;padding:8px 12px;border-radius:0 4px 4px 0">${q.notes}</div>
+        ` : '<div style="color:#aab8c6;font-size:13px">No notes</div>'}
+      </div>
+      <div style="padding:16px 20px">
+        <div style="font-size:11px;font-weight:700;color:#1a5f9e;text-transform:uppercase;letter-spacing:0.8px;margin-bottom:10px">💳 Payment Summary</div>
+        <table style="width:100%;font-size:13px">
+          <tr><td style="padding:5px 0;color:#5a7a99">Subtotal</td><td style="text-align:right;color:#1a2e3f">Rs ${q.subtotal.toFixed(2)}</td></tr>
+          <tr><td style="padding:5px 0;color:#5a7a99">Discount</td><td style="text-align:right;color:#e24b4a">- Rs ${q.discount.toFixed(2)}</td></tr>
+          <tr style="border-top:1px solid #d1dce8"><td style="padding:8px 0 5px;font-weight:700;color:#1a2e3f;font-size:14px">FINAL TOTAL</td><td style="text-align:right;font-weight:700;color:#1a5f9e;font-size:14px">Rs ${q.final.toFixed(2)}</td></tr>
+          <tr><td style="padding:5px 0;color:#5a7a99">Paid</td><td style="text-align:right;color:#1d9e75;font-weight:600">Rs ${q.paid.toFixed(2)}</td></tr>
+          <tr style="border-top:2px solid #1a5f9e"><td style="padding:8px 0 0;font-weight:700;color:#e24b4a;font-size:14px">Balance Due</td><td style="text-align:right;font-weight:700;color:#e24b4a;font-size:14px">Rs ${q.balance.toFixed(2)}</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div style="background:#1a2e3f;color:#fff;padding:12px 20px;border-radius:0 0 10px 10px;display:flex;justify-content:space-between;align-items:center">
+      <div style="font-size:11px;opacity:0.6">Generated by QuotePro · ${new Date().toLocaleDateString('en-GB')}</div>
+      <div style="font-size:11px;opacity:0.6">Thank you for your business!</div>
+    </div>
+  </div>`;
+}
+
+function previewCurrent() {
+  const q = buildCurrentQuotData();
+  document.getElementById('previewContent').innerHTML = buildReportHTML(q);
+  document.getElementById('previewOverlay').classList.add('open');
+  window._currentPreviewQ = q;
+}
+
+function downloadCurrentReport() {
+  const q = window._currentPreviewQ || buildCurrentQuotData();
+  const html = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Quotation ${q.qNo}</title>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:'Segoe UI',Arial,sans-serif;background:#f0f4f8;padding:20px}
+    .no-print{text-align:center;margin-bottom:20px;padding:14px;background:#fff;border-radius:8px;border:1px solid #d1dce8}
+    .no-print p{font-size:12px;color:#5a7a99;margin-bottom:10px}
+    .no-print button{background:#1a5f9e;color:#fff;border:none;padding:10px 24px;border-radius:6px;font-size:14px;cursor:pointer;margin:4px}
+    .no-print button:hover{background:#155082}
+    .btn-close{background:#e8eef4!important;color:#1a5f9e!important}
+    @media print{
+      body{margin:0;padding:0;background:#fff}
+      .no-print{display:none!important}
+    }
+    @page{margin:10mm;size:A4}
+  </style></head>
+  <body>
+  <div class="no-print">
+    <p>📄 Quotation ready! Click <strong>"Save as PDF"</strong> → Destination: <strong>"Save as PDF"</strong> → Save</p>
+    <button onclick="window.print()">🖨️ Print / Save as PDF</button>
+    <button class="btn-close" onclick="window.close()">✕ Close</button>
+  </div>
+  ${buildReportHTML(q, true)}
+  <script>
+    // Auto open print dialog
+    window.onload = function(){ 
+      setTimeout(()=>{ window.print(); }, 800); 
+    }
+  <\/script>
+  </body></html>`;
+  const newWin = window.open('', '_blank');
+  newWin.document.write(html);
+  newWin.document.close();
+}
+
+function printQuot() {
+  const q = window._printQ;
+  if(!q) return;
+  document.getElementById('printArea').innerHTML = document.getElementById('modalContent').innerHTML;
+  window.print();
+}
+
+// ---- STATS ----
+function renderStats() {
+  const total = quotations.length;
+  const totalRev = quotations.reduce((a,q)=>a+q.final,0);
+  const totalPaid = quotations.reduce((a,q)=>a+q.paid,0);
+  const totalBal = quotations.reduce((a,q)=>a+q.balance,0);
+  document.getElementById('statsGrid').innerHTML = `
+    <div class="stat-card"><div class="stat-val">${total}</div><div class="stat-label">Total Quotations</div></div>
+    <div class="stat-card"><div class="stat-val">Rs ${totalRev.toFixed(0)}</div><div class="stat-label">Total Revenue</div></div>
+    <div class="stat-card"><div class="stat-val" style="color:#1d9e75">Rs ${totalPaid.toFixed(0)}</div><div class="stat-label">Total Paid</div></div>
+    <div class="stat-card"><div class="stat-val" style="color:#e24b4a">Rs ${totalBal.toFixed(0)}</div><div class="stat-label">Balance Due</div></div>
+  `;
+  const svcCount = {};
+  quotations.forEach(q => q.services.forEach(s => { svcCount[s] = (svcCount[s]||0)+1; }));
+  document.getElementById('statsBody').innerHTML = Object.entries(svcCount).length
+    ? Object.entries(svcCount).map(([s,c])=>`
+      <div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #f0f4f8;font-size:13px">
+        <span>${s}</span>
+        <span style="font-weight:600;color:#1a5f9e">${c} order${c>1?'s':''}</span>
+      </div>`).join('')
+    : '<div style="color:#aab8c6;text-align:center;padding:20px">No data yet</div>';
+}
+</script>
+</body>
+</html>
